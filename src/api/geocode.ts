@@ -1,5 +1,5 @@
 export type GeocodeCityResponse = {
-  id: string;
+  id: number;
   name: string;
   latitude: number;
   longitude: number;
@@ -38,14 +38,14 @@ const createGeocodeCityResponse = (obj: unknown): GeocodeCityResponse => {
   }
 
   const result: GeocodeCityResponse = {
-    id: '',
+    id: 0,
     name: '',
     latitude: 0,
     longitude: 0,
   };
 
   if (
-    typeof response.results[0].id === 'string' &&
+    typeof response.results[0].id === 'number' &&
     typeof response.results[0].name === 'string' &&
     typeof response.results[0].latitude === 'number' &&
     typeof response.results[0].longitude === 'number'

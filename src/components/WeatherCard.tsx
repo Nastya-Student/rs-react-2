@@ -1,22 +1,20 @@
-import type { ForecastResponse } from '../api/forecast';
-import type { Status } from '../types';
+import type { SavedLocation } from '../types';
 
 export type WeatherCardProps = {
-  status: Status | undefined;
-  error: string | null | undefined;
-  result: ForecastResponse | undefined;
+  location: SavedLocation;
+  onAdd: (location: SavedLocation) => void;
 };
 
 export function WeatherCard(props: WeatherCardProps) {
-  if (props.error) {
+  if (props.location.error) {
     return (
       <div className="block">
         <h2>Weather Card</h2>
-        <div>{props.error}</div>
+        <div>{props.location.error}</div>
       </div>
     );
   }
-  if (props.status === 'loading') {
+  if (props.location.status === 'loading') {
     return (
       <div className="block">
         <h2>Weather Card</h2>
@@ -24,7 +22,7 @@ export function WeatherCard(props: WeatherCardProps) {
       </div>
     );
   }
-  if (!props.result) {
+  if (!props.location.weather) {
     return (
       <div className="block">
         <h2>Weather Card</h2>
@@ -35,7 +33,14 @@ export function WeatherCard(props: WeatherCardProps) {
   return (
     <div className="block">
       <h2>Weather Card</h2>
-      <div>{props.result.tempC}</div>
+      <div>{props.location.weather.tempC}</div>
+      <button
+        onClick={() => {
+          props.onAdd(props.location);
+        }}
+      >
+        Add
+      </button>
     </div>
   );
 }
