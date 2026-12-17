@@ -36,4 +36,24 @@
 - **Options considered:** (a) `AbortController` with `fetch` signal; (b) ignore-flag in cleanup; (c) both. Criteria: which option actually cancels the network request vs merely discards a stale response; testability with a mocked fetch; react.dev recommendations for fetching in effects. Reading: `docs/hooks.md` → Basic Hooks → useEffect (cleanup).
 - **Decision & justification:** student chose (c) both — "отмена + страховка" (cancellation + insurance); grounded in her own answer that when two searches race, the previous request must be cancelled (last-wins) and cleanup must guarantee no setState after unmount.
 - **Concepts explained:** `current=temperature_2m,weather_code` is a variable list (not `current=yes`); mapping API → stored shape (`tempC` ← `current.temperature_2m`, `code` ← `current.weather_code`, `fetchedAt` ← `Date.now()`); why StrictMode double-invokes effects (surfaces missing cleanup).
-- **TODO:** implement Feature 3 — geocode → weather chain in `App` via `useEffect` (AbortController + ignore flag), loading/error UI; then Feature 4.
+
+## 2026-12-14 — Feature 3 implemented: fetch + loading + error
+
+- **Did:** API layer (`src/api/geocode.ts`, `src/api/forecast.ts`) — typed, responses validated by narrowing `unknown` mappers, `encodeURIComponent`, human-readable "City not found"; `App` owns search/status/result/error; `useEffect` chain geocode→forecast with AbortController + ignore flag; `WeatherCard` renders by status (loading / error / data). Verified in the browser. `tsc` clean, lint 0/0, tests green.
+- **Concepts explained:** fetch Response body is single-use (double `.json()` bug); the effect owns the AbortController, API functions only receive the signal; sync setState moved from the effect to the event handler (`react/set-state-in-effect`); debugging a 3-bug chain that produced a silent screen (wrong mapper level → catch without `setStatus("error")` → missing `return` in the error branch = eternal spinner).
+- **TODO:** Feature 4 — saved locations (decision below).
+
+## 2026-12-14 — Feature 4 decision: useReducer for the saved-locations collection
+
+- **Did:** chose the state tool for the saved-locations collection + per-item fetch lifecycle. Stored shape (`SavedLocation`) is fixed by the spec; only the tool was open.
+- **Options considered:** `useState<SavedLocation[]>` with map/filter updates vs `useReducer` with actions. Criteria: how uniformly the many operations touching one collection are expressed; isolated unit-testability of the update logic (Feature 8 tests it); readability of id-addressed handlers. Reading: `docs/hooks.md` → Basic Hooks (`useState`) + Advanced Hooks (`useReducer`).
+- **Decision & justification:** student chose `useReducer` — in her words: "add only happens from WeatherCard; in the collection an item can only be removed or refetched; refetch replaces the object, and SavedLocations must show per-item loading/error states… add/remove/refetch handlers must be identified by the object's id". She used `useReducer` in her previous attempt at this task (~6 months ago) but had forgotten the API — concept refreshed next.
+- **TODO:** define action types + pure reducer, wire SavedLocations (Add in WeatherCard; per-item Refresh/Delete with per-item status), keep the reducer pure so Feature 8 can unit-test it without React.
+
+## 2026-12-14 — Feature 4 reducer design: 5 explicit actions + id from geocoding
+
+- **Did:** refined the reducer design. (Student fairly challenged my "exactly 5 actions" hint — the count follows from the design, it is not a rule.)
+- **Options considered:** generic 3-action reducer (`added / removed / updated_location` with patch-merge) vs explicit lifecycle events. Criteria: where the lifecycle invariants live (one guarded place vs every dispatch site); 1:1 testability of transitions; impossibility of contradictory item states (e.g. loading + stale error).
+- **Decision & justification:** student dropped `updated_location` and chose 5 explicit actions — `added / removed / fetchStarted / fetchSucceeded / fetchFailed` — in her words: "these actions either change the composition of the saved list or update the state of a specific location". Also decided: `id` comes from the geocoding response instead of random generation (converted to `string` per the spec; gives dedup for free).
+- **Concepts explained:** action-as-event naming (past tense: "what happened"); the reducer owns per-transition invariants (e.g. success sets weather + fetchedAt and clears error atomically).
+- **TODO:** write the pure reducer + action types; wire Add (WeatherCard) and per-item Refresh/Delete (SavedLocations); per-item refetch must run via `useEffect` (Feature 6); decide the duplicate-add policy inside the `added` case.

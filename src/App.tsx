@@ -5,7 +5,7 @@ import { WeatherCard } from './components/WeatherCard';
 import type { Status, Units } from './types';
 import { fetchForecast, type ForecastParams, type ForecastResponse } from './api/forecast';
 import { fetchGeocodeCity, type GeocodeCityResponse } from './api/geocode';
-import { convertTemperatureUnit } from './utils';
+import { convertTemperatureUnit } from './utils/convertTemperatureUnit';
 
 type Search = {
   name: string;
