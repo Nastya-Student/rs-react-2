@@ -1,19 +1,49 @@
 import type { JSX } from 'react/jsx-runtime';
-import type { ResultItem } from '../types';
+import type { Result } from '../types';
 import { ResultCard } from './ResultCard';
+import { Pagination } from './Pagination';
 
 type ResultListProps = {
-  list: ResultItem[];
+  result: Result | undefined;
+  onPaginationClick: (page: number) => void;
 };
 
 export const ResultList = (props: ResultListProps): JSX.Element => {
+  if (!props.result) {
+    return <div>No characters were found</div>;
+  }
+
+  if (props.result.status === 'error') {
+    return <div>{props.result.error}</div>;
+  }
+
+  if (props.result.status === 'loading') {
+    return <div>Loading...</div>;
+  }
+
   return (
-    <div>
-      <ul>
-        {props.list.map((item) => (
-          <ResultCard resultItem={item} key={item.id}></ResultCard>
-        ))}
-      </ul>
-    </div>
+    <>
+      <Pagination
+        pageNumber={props.result.page}
+        totalPages={props.result.info.pages}
+        firstPage={props.result.info.prev === null}
+        lastPage={props.result.info.next === null}
+        onClick={props.onPaginationClick}
+      ></Pagination>
+      <div>
+        <ul>
+          {props.result.list.map((item) => (
+            <ResultCard resultItem={item} key={String(item.id)}></ResultCard>
+          ))}
+        </ul>
+      </div>
+      <Pagination
+        pageNumber={props.result.page}
+        totalPages={props.result.info.pages}
+        firstPage={props.result.info.prev === null}
+        lastPage={props.result.info.next === null}
+        onClick={props.onPaginationClick}
+      ></Pagination>
+    </>
   );
 };

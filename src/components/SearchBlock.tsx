@@ -1,13 +1,13 @@
 import type { JSX } from 'react/jsx-runtime';
 
 type SearchBlockProps = {
-  onSubmit: () => void;
+  onSubmit: (value: string) => void;
 };
 
 export const SearchBlock = (props: SearchBlockProps): JSX.Element => {
   return (
     <div>
-      <form onSubmit={props.onSubmit}>
+      <form onSubmit={() => props.onSubmit}>
         <input></input>
         <button>Search</button>
       </form>
