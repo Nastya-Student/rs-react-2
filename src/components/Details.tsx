@@ -29,7 +29,7 @@ export const Details = (): JSX.Element => {
   if (errorMessage) {
     return <div>{errorMessage}</div>;
   }
-  if (resultItem?.id !== id) {
+  if (String(resultItem?.id) !== id) {
     return <div>Loading...</div>;
   }
   if (!resultItem) {
