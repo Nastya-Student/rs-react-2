@@ -1,0 +1,18 @@
+.active-link {
+  color: red;
+}
+
+.pending-link {
+  color: blueviolet;
+}
+
+.result-block {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+}
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+}

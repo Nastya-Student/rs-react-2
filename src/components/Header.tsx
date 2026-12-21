@@ -1,18 +1,25 @@
-import { NavLink, useLocation } from 'react-router';
+import { NavLink } from 'react-router';
 import type { JSX } from 'react/jsx-runtime';
 
 export const Header = (): JSX.Element => {
-  const location = useLocation();
-  const isHomePage = location.pathname === '/';
-
   return (
     <header>
       <h1>Character Catalog</h1>
       <nav>
-        <NavLink to="/about" className={isHomePage ? 'inactive' : 'nav-link'}>
+        <NavLink
+          to="/about"
+          className={({ isActive, isPending }) =>
+            isPending ? 'pending-link' : isActive ? 'active-link' : ''
+          }
+        >
           About
         </NavLink>
-        <NavLink to="/home" className={isHomePage ? 'nav-link' : 'inactive'}>
+        <NavLink
+          to="/"
+          className={({ isActive, isPending }) =>
+            isPending ? 'pending-link' : isActive ? 'active-link' : ''
+          }
+        >
           Home
         </NavLink>
       </nav>

@@ -11,7 +11,7 @@ export function App() {
       <Header></Header>
       <main>
         <Routes>
-          <Route path="home" element={<HomePage></HomePage>}>
+          <Route path="/" element={<HomePage></HomePage>}>
             <Route path="character/:id" element={<Details></Details>}></Route>
           </Route>
           <Route path="about" element={<AboutPage></AboutPage>}></Route>

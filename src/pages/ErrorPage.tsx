@@ -10,7 +10,7 @@ export const ErrorPage = (): JSX.Element => {
       <div>Here is nothing to search.</div>
       <div>Please, go away.</div>
 
-      <Link to="/"></Link>
+      <Link to="/">Go away</Link>
     </div>
   );
 };

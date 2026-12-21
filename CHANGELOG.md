@@ -51,6 +51,26 @@
 
 ## 2026-12-21 — Feature 3 (list + URL-synced pagination) working
 
-- **Did:** Fixed the last two pagination bugs from the debug session: (1) `onPaginationClick` in `HomePage` was an arrow *returning* the handler instead of *calling* it — now the handler is passed directly and prop types are aligned along the chain (`(newPage: number) => void`); (2) off-by-one — the "last page" button sent `totalPages - 1` instead of `totalPages`. Also landed during the session: `await response.json()` before validation, error messages on thrown errors (the error UI shows them instead of the list), and the transformer now extracts `origin.name` / `location.name`. Verified: cards render, pagination drives `?page=N` in the URL, refetch follows the URL. `pnpm lint`, `tsc --noEmit`, `pnpm test` all green.
+- **Did:** Fixed the last two pagination bugs from the debug session: (1) `onPaginationClick` in `HomePage` was an arrow _returning_ the handler instead of _calling_ it — now the handler is passed directly and prop types are aligned along the chain (`(newPage: number) => void`); (2) off-by-one — the "last page" button sent `totalPages - 1` instead of `totalPages`. Also landed during the session: `await response.json()` before validation, error messages on thrown errors (the error UI shows them instead of the list), and the transformer now extracts `origin.name` / `location.name`. Verified: cards render, pagination drives `?page=N` in the URL, refetch follows the URL. `pnpm lint`, `tsc --noEmit`, `pnpm test` all green.
 - **Concepts explained:** passing a function reference vs calling it; why TypeScript accepts a value-returning function where `() => void` is expected; `fetch` returns a `Response`, the body needs a separate read step.
 - **TODO:** Implement search (debounced, resets `page` to 1 — Features 3/5); normalize `?page=1` in the address bar (FAQ, deferred — required before submission); align the app search param name with the logged schema (`search` in the app URL, `name` only in the API request); remove the debug `console.log`; commit this slice; Feature 4 detail view next.
+
+## 2026-12-21 — Search param naming + detail-close behavior
+
+- **Did:** Decided the app URL keeps the API's `name` param for search (overriding the earlier `search` example from the logged schema); closing the detail must preserve `page` and `name` in the URL. Small review fixes landed (404 link text, `NavLink`, empty `<h1>` — student reports).
+- **Options considered:** app-URL search param: `search` (task example, semantic for the UI) vs `name` (mirrors the API param). Criteria: semantic clarity vs less translation between the app URL and the API request.
+- **Decision & justification:** Keep `name` — in the student's words: to avoid translating parameters between the app and the API.
+- **Concepts explained:** `useSearchParams(defaultInit)` only fills missing keys for _reads_ — it never writes to the address bar; `setSearchParams` with a string replaces the whole query string, so `page=1` must be written explicitly on every search change.
+- **TODO:** Wire the search (debounce + explicit `page=1` + `?page=1` normalization); build Feature 4 (open a card preserving search params; close returns to the list URL); testing-strategy and E2E decisions due next — deadline ~5h.
+
+## 2026-12-21 — Search reset fixed; route regression found (`/home`)
+
+- **Did:** Student fixed the search reset (`?name=...&page=1` written explicitly), added a `?page=1` normalization effect (option b: `setSearchParams` with `{ replace: true }`), and removed the manual `useLocation` in `Header` in favor of `NavLink`'s function `className`. To repair the previously flagged broken `/home` link, the student moved `HomePage` to `path="home"` — review then found the regression this creates.
+- **Concepts explained:** the default in `useSearchParams("?page=1")` backfills _reads_ — so `searchParams.has("page")` is already `true` on a bare URL and the normalization effect never fires; root URL `/` must serve the catalog (moving the app to `/home` makes `/` render the 404 page and changes the logged `/character/:id` schema to `/home/character/:id`).
+- **TODO:** Move the catalog back to `/` (links point to `/`); fix the normalization check so it sees the _real_ URL; testing-strategy and E2E decisions still owed — deadline pressure.
+
+## 2026-12-21 — Feature 4 (master-detail via Outlet) working
+
+- **Did:** Student fixed the Details flow end to end: hooks order (effect above early returns), link target without the literal `:`, `URL` import in `getCharacter`, guard order (error → loading → data), card links preserve `page`/`name` in the URL, close link returns to `/{location.search}`. Catalog routes restored to `/`. Verified in the browser: the request fires, the detail renders beside the list. Fetch effects now have cleanup (`ignore` flag + `controller.abort()`).
+- **Concepts explained:** history `state` (invisible, unshareable) vs the URL for Feature 4's "the URL reflects page + selected item"; `useSearchParams` returns a tuple `[params, setParams]`.
+- **TODO:** Replace the synced `setIsLoading(true)`-in-effect with a derived loading state (lint error `set-state-in-effect`); HomePage lint: duplicate dep + missing `setSearchParams`, split the component (max-lines warning); `key` in props type + duplicate `id` prop in `ResultCard`; commit; unit tests + E2E (decisions still owed — deadline pressure).

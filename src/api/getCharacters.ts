@@ -79,7 +79,7 @@ const createResultInfo = (response: Record<string, unknown>): Result => {
   return result;
 };
 
-const createResultItem = (obj: unknown): ResultItem => {
+export const createResultItem = (obj: unknown): ResultItem => {
   if (typeof obj !== 'object' || obj === null) {
     throw new TypeError();
   }

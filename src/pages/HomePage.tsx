@@ -1,10 +1,10 @@
-import type { JSX } from 'react/jsx-runtime';
-import { SearchBlock } from '../components/SearchBlock';
-import { ResultList } from '../components/ResultList';
-import { Outlet, useSearchParams } from 'react-router';
-import { useEffect, useState } from 'react';
-import type { Result } from '../types';
-import { getCharacters } from '../api/getCharacters';
+import type { JSX } from "react/jsx-runtime";
+import { SearchBlock } from "../components/SearchBlock";
+import { ResultList } from "../components/ResultList";
+import { Outlet, useSearchParams } from "react-router";
+import { useEffect, useState } from "react";
+import type { Result } from "../types";
+import { getCharacters } from "../api/getCharacters";
 
 const initialResult: Result = {
   page: 0,
@@ -15,51 +15,60 @@ const initialResult: Result = {
     prev: null,
   },
   list: [],
-  status: 'idle',
+  status: "idle",
   error: null,
 };
 
 export const HomePage = (): JSX.Element => {
-  const [searchParams, setSearchParams] = useSearchParams('?page=1');
+  const [searchParams, setSearchParams] = useSearchParams();
   const [result, setResult] = useState<Result>(initialResult);
-
   const handleSubmit = (value: string): void => {
-    setResult({ ...result, status: 'loading' });
-    setSearchParams(`?name=${value}`);
+    setResult({ ...result, status: "loading" });
+    setSearchParams(`?name=${value}&page=1`);
   };
-
   const handlePaginationClick = (newPage: number): void => {
-    console.log(newPage);
     setSearchParams(`?page=${newPage}`);
   };
-
   useEffect(() => {
+    if (!searchParams.has("page")) {
+      setSearchParams(
+        (prev) => {
+          prev.set("page", "1");
+          return prev;
+        },
+        { replace: true },
+      );
+    }
     let ignore = false;
     const controller = new AbortController();
     getCharacters(searchParams, controller.signal)
       .then((response) => {
         if (!ignore) {
-          response.status = 'success';
-          response.page = Number(searchParams.get('page'));
-
+          response.status = "success";
+          response.page = Number(searchParams.get("page"));
           setResult(response);
         }
       })
       .catch((error) => {
-        if (ignore || error.name === 'AbortError') return;
+        if (ignore || error.name === "AbortError") return;
         setResult((prev) => ({
           ...prev,
           error: error.message,
-          status: 'error',
+          status: "error",
         }));
       });
-  }, [searchParams]);
-
+    return () => {
+      ignore = true;
+      controller.abort();
+    };
+  }, [searchParams, setSearchParams]);
   return (
     <>
       <SearchBlock onSubmit={handleSubmit} />
-      <ResultList result={result} onPaginationClick={handlePaginationClick} />
-      <Outlet></Outlet>
+      <div className="result-block">
+        <ResultList result={result} onPaginationClick={handlePaginationClick} />
+        <Outlet></Outlet>
+      </div>
     </>
   );
 };

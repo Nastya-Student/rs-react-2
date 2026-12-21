@@ -22,7 +22,7 @@ export const ResultList = (props: ResultListProps): JSX.Element => {
   }
 
   return (
-    <>
+    <div className='result-list'>
       <Pagination
         pageNumber={props.result.page}
         totalPages={props.result.info.pages}
@@ -33,7 +33,7 @@ export const ResultList = (props: ResultListProps): JSX.Element => {
       <div>
         <ul>
           {props.result.list.map((item) => (
-            <ResultCard resultItem={item} key={String(item.id)}></ResultCard>
+            <ResultCard resultItem={item} id={String(item.id)} key={String(item.id)}></ResultCard>
           ))}
         </ul>
       </div>
@@ -44,6 +44,6 @@ export const ResultList = (props: ResultListProps): JSX.Element => {
         lastPage={props.result.info.next === null}
         onClick={props.onPaginationClick}
       ></Pagination>
-    </>
+    </div>
   );
 };
