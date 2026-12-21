@@ -22,7 +22,7 @@ export const ResultList = (props: ResultListProps): JSX.Element => {
   }
 
   return (
-    <div className='result-list'>
+    <div className="result-list">
       <Pagination
         pageNumber={props.result.page}
         totalPages={props.result.info.pages}
