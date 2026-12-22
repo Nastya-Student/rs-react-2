@@ -43,6 +43,7 @@ export const Details = (): JSX.Element => {
 
   return (
     <div className="resultItem">
+      <h2>Details:</h2>
       <img src={resultItem.image} alt="character"></img>
       <div>
         <div>name: {resultItem.name}</div>
