@@ -42,14 +42,17 @@ export const Details = (): JSX.Element => {
   }
 
   return (
-    <div>
+    <div className="resultItem">
       <img src={resultItem.image} alt="character"></img>
-      <div>name: {resultItem.name}</div>
-      <div>status: {resultItem.status}</div>
-      <div>species: {resultItem.species}</div>
-      <div>gender: {resultItem.gender}</div>
-      <div>origin: {resultItem.origin}</div>
-      <div>location: {resultItem.location}</div>
+      <div>
+        <div>name: {resultItem.name}</div>
+        <div>status: {resultItem.status}</div>
+        <div>species: {resultItem.species}</div>
+        <div>gender: {resultItem.gender}</div>
+        <div>origin: {resultItem.origin}</div>
+        <div>location: {resultItem.location}</div>
+      </div>
+
       <Link to={`/${location.search}`}>Close</Link>
     </div>
   );

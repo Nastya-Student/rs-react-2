@@ -14,9 +14,9 @@ export const SearchBlock = (props: SearchBlockProps): JSX.Element => {
   };
 
   return (
-    <div>
+    <div className="search-block">
       <form onSubmit={handleSubmit}>
-        <label htmlFor="character-input">name</label>
+        <label htmlFor="character-input">name:</label>
         <input
           type="text"
           name="character"

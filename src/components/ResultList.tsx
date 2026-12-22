@@ -31,7 +31,7 @@ export const ResultList = (props: ResultListProps): JSX.Element => {
         onClick={props.onPaginationClick}
       ></Pagination>
       <div>
-        <ul>
+        <ul className="result-list-data">
           {props.result.list.map((item) => (
             <ResultCard resultItem={item} id={String(item.id)} key={String(item.id)}></ResultCard>
           ))}

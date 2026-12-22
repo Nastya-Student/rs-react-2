@@ -21,7 +21,9 @@ export const ResultCard = (props: ResultCardProps): JSX.Element => {
     <li key={props.id} className="resultItem">
       <img src={props.resultItem.image} alt="character"></img>
       <div>name: {props.resultItem.name}</div>
-      <Link to={detailsParams}>Details</Link>
+      <Link className="details-link" to={detailsParams}>
+        Details -&raquo;
+      </Link>
     </li>
   );
 };
