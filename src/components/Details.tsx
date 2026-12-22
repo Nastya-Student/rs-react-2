@@ -24,6 +24,11 @@ export const Details = (): JSX.Element => {
         if (ignore || error.name === 'AbortError') return;
         setErrorMessage(error.message);
       });
+
+    return () => {
+      ignore = true;
+      controller.abort();
+    };
   }, [id]);
 
   if (errorMessage) {
