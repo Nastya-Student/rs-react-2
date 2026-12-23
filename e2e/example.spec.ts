@@ -7,3 +7,9 @@ test('app loads and shows the starting heading', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /character catalog/iu })).toBeVisible();
 });
+
+test('hitting a 404', async ({ page }) => {
+  await page.goto('/smth');
+  await expect(page.getByText('404: Page not found.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Go away' })).toBeVisible();
+});
