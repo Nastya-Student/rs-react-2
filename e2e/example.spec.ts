@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test';
-import { Characters } from './allCharacters';
 
 // Smoke test — proves the Playwright setup works end-to-end against the built app.
 // Replace / expand with real user-journey specs as you build the app (see TASK.md, Feature 9):
