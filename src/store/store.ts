@@ -11,8 +11,7 @@ export const store = configureStore({
   preloadedState: {
     cart: { items: loadCartItems() },
   },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(productsApi.middleware),
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(productsApi.middleware),
 });
 
 store.subscribe(() => {

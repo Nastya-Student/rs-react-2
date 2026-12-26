@@ -12,8 +12,14 @@ export const selectCartItemQuantity = (state: RootState, id: number) =>
 export const selectProductById = (state: RootState, id: number) =>
   productsApi.endpoints.getProductById.select(id)(state).data;
 
-export const selectCartTotal = (state: RootState) =>
-  state.cart.items.reduce((total, item) => {
-    const product = selectProductById(state, item.id);
+export const selectProducts = (state: RootState) =>
+  productsApi.endpoints.getProducts.select()(state).data;
+
+export const selectCartTotal = (state: RootState) => {
+  const products = selectProducts(state);
+  return state.cart.items.reduce((total, item) => {
+    const product =
+      selectProductById(state, item.id) ?? products?.find((entry) => entry.id === item.id);
     return total + (product?.price ?? 0) * item.quantity;
   }, 0);
+};

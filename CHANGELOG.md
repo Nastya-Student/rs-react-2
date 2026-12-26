@@ -84,6 +84,30 @@
 
 - **Did:** Chose the product-loading mechanism and started the data layer (`src/store/api.ts`, `src/store/store.ts`, `src/store/selectors.ts`, `src/store/persistence.ts`).
 - **Options considered:** `products` slice + `createAsyncThunk` vs RTK Query (`createApi` with `getProducts` / `getProductById`). Criteria: where loading/error lives, fetching products by id on cart rehydration, boilerplate, API mocking in tests, DevTools visibility, pairing with Task 4. Reading: `docs/state-management.md` → RTK / RTK Query links; `docs/README.md`.
-- **Decision & justification:** Declined by student — chose RTK Query (option 2) but gave no reason. Justification still owed.
-- **Concepts explained:** RTK Query cache as part of the Redux store, endpoint selectors reading cached data from `RootState`.
-- **TODO:** Ask the student to supply the one-line justification when convenient; finish wiring the UI to the API.
+- **Decision & justification:** RTK Query (option 2) — "automates caching and managing loading/error status, reduces the amount of code, integrates conveniently with Redux". Student notes they have studied the documentation only briefly and can add detail later.
+- **Concepts explained:** RTK Query cache as part of the Redux store, endpoint selectors reading cached data from `RootState`, deriving the cart total from cached product prices.
+- **TODO:** Finish wiring the UI to the API; revisit the RTK Query documentation when time allows.
+
+## 2026-12-26 — UI: theme, routes, product cards, flyout
+
+- **Did:** Added `ThemeContext` (`data-theme` on `<html>` in `useEffect`), typed Redux hooks, `QuantityControls`, `ProductCard`, `CartItemRow`, `CartFlyout`, four pages (Home, Cart, About, Error), routes and navigation in `App`, providers in `main.tsx`, and light/dark CSS variables in `styles.css`. `pnpm build`, `pnpm lint`, `pnpm format` pass.
+- **Options considered:** Decisions were logged earlier (state library, router, store shape, RTK Query, context vs store, cart controls, persistence mechanism); no new design choices in this step.
+- **Decision & justification:** Implements the logged decisions; no new choice required.
+- **Concepts explained:** `useSelector` subscribing to a primitive quantity per product card, Context re-rendering all consumers on theme change, `useTheme` guard outside the provider.
+- **TODO:** Decide the deferred unit-test and E2E strategies, then replace the starter smoke specs.
+
+## 2026-12-26 — Unit and E2E testing decisions resolved
+
+- **Did:** Revisited the deferred testing decisions and began replacing the starter smoke specs.
+- **Options considered:** Unit — direct reducer/selector tests + RTL component/ThemeProvider tests vs component-driven only; API mocking via Vitest mock / fixtures / MSW. E2E network — `page.route` stub vs real FakeStore API. E2E structure — page-object helper vs inline selectors. Criteria: isolation and store reset between tests, coverage ≥80% statements, CI reliability and rate limits, spec readability. Reading: `docs/README.md` → Vitest / RTL / Playwright / Mock APIs; `docs/state-management.md` → Testing.
+- **Decision & justification:** Declined by student — chose option A (direct store + RTL component tests), `page.route` stubbing, and a page-object helper, but gave no reasons. Justification still owed for all three.
+- **Concepts explained:** Reducers/selectors tested without mocking the store, deterministic API stubbing for E2E, fresh Playwright context as `localStorage` isolation.
+- **TODO:** Ask for one-line justifications when the student has time; finish unit and E2E specs and verify coverage.
+
+## 2026-12-26 — Tests, bug fixes and final verification
+
+- **Did:** Replaced the starter smoke specs with 18 Vitest/RTL tests (`cartSlice.test.ts`, `selectors.test.ts`, `persistence.test.ts`, `ThemeContext.test.tsx`, `App.test.tsx`) and 4 Playwright E2E specs in `e2e/shop.spec.ts` with a page-object helper in `e2e/pages/shopPage.ts`. Added the Context-vs-store rationale to `README.md`. Fixed two real bugs found by tests: `selectCartTotal` now reads cached product prices from `getProducts` as a fallback, and `CartFlyout` loads product data when the cart is non-empty so totals stay accurate after a reload on any page. Verified `pnpm lint`, `pnpm format`, `pnpm test`, `pnpm coverage` (98.18% statements), `pnpm e2e` (4/4), `pnpm build`, and `pnpm verify:harness`.
+- **Options considered:** Decisions were logged earlier (unit strategy, `page.route` stubbing, page-object helper); no new design choices in this step.
+- **Decision & justification:** Implements the logged choices; justifications for the three testing choices are still owed by the student.
+- **Concepts explained:** Testing reducers/selectors directly without mocking the store, `Request` objects in mocked `fetch`, `page.route` fixtures, fresh Playwright context as localStorage isolation, cache-driven derived totals.
+- **TODO:** Commit/push the working branch, open a PR into `state-management`, deploy the app and add the live link to the PR description; collect the three owed one-line test justifications.
