@@ -111,3 +111,11 @@
 - **Decision & justification:** Implements the logged choices; justifications for the three testing choices are still owed by the student.
 - **Concepts explained:** Testing reducers/selectors directly without mocking the store, `Request` objects in mocked `fetch`, `page.route` fixtures, fresh Playwright context as localStorage isolation, cache-driven derived totals.
 - **TODO:** Commit/push the working branch, open a PR into `state-management`, deploy the app and add the live link to the PR description; collect the three owed one-line test justifications.
+
+## 2026-12-26 — Starter template sync
+
+- **Did:** Synced the working branch with the current `state-management` branch of `rolling-scopes-school/rs-react-setup`: added `coverage.include` in `vite.config.ts` and updated YAML frontmatter quoting in 15 coaching skill docs (16 files total). Created local backup tag `backup-before-template-sync` at `2090094` before applying. Verified `pnpm lint`, `pnpm format`, `pnpm test`, `pnpm coverage` (98.18% statements), `pnpm e2e` (4/4), `pnpm build`, `pnpm verify:harness`.
+- **Options considered:** Apply the 16 differing files selectively vs merging the template branch (different repository histories) vs skipping the sync. Criteria: preserve our branch history and Mini-shop code, keep starter tooling current, avoid conflicts.
+- **Decision & justification:** Student approved "Apply all 16 files" after reviewing the planned diff.
+- **Concepts explained:** Selective file sync vs merging unrelated Git histories, explicit `coverage.include` for Vitest coverage.
+- **TODO:** Return to the deferred code defense quiz (rounds 1 and 2) and the three owed one-line test justifications.
