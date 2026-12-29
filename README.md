@@ -45,6 +45,11 @@ A pre-configured starter for **Task 3** of the RS School React course (AI era). 
   `pnpm format` then flags every file), commit your work and re-checkout once:
   `git rm --cached -r -q . && git reset --hard`.
 
+## Architecture: Context vs store
+
+- **Theme → React Context:** the theme changes rarely and is needed across the whole app. Context has no selective subscription, so every consumer re-renders on any value change — acceptable for an infrequent, app-wide value, and not acceptable for frequently changing cart data. The `data-theme` attribute on `<html>` is updated in a `useEffect`.
+- **Cart → Redux Toolkit store:** cart items (`id + quantity`) change often, and components subscribe with selectors to only the value they need, so an update re-renders just the affected components. RTK Query holds server product data in the same store's cache; totals are derived in selectors from cached prices. Cart items are persisted to `localStorage` via a store subscription and rehydrated on load.
+
 ## Quick start
 
 ```sh
